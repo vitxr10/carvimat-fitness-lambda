@@ -1,29 +1,73 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
 Description: >
-  carvimat-fitness-lambda
+  carvimat-fitness-lambda - rotas de treino e dieta (contrato openapi-fitness.yaml).
 
-  Sample SAM Template for carvimat-fitness-lambda
+Parameters:
+  DatabaseUrl:
+    Type: String
+    NoEcho: true
+    Description: >
+      URL do PostgreSQL (use a URL do pooler do Supabase/Neon), ex.
+      postgresql://user:senha@host:6543/postgres?sslmode=require
+  JwtSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Segredo HS256 compartilhado com a Lambda User (mesmo valor nas duas).
+  JwtUserClaim:
+    Type: String
+    Default: sub
+    Description: Claim do JWT que carrega o user_id.
+  CorsAllowOrigin:
+    Type: String
+    Default: '*'
+  AutoMigrate:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Aplica as migrations pendentes no cold start.
 
-# More info about Globals: https://github.com/awslabs/serverless-application-model/blob/master/docs/globals.rst
 Globals:
   Function:
-    Timeout: 3
+    Runtime: python3.12
+    Architectures: [x86_64]
+    Timeout: 15
+    MemorySize: 512
 
 Resources:
-  HelloWorldFunction:
-    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+  # API própria da Fitness, para testar sozinha e com `sam local start-api`.
+  # No API Gateway único, aponte as rotas da Fitness para o FitnessFunctionArn (ver README).
+  FitnessApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: v1
+
+  FitnessFunction:
+    Type: AWS::Serverless::Function
     Properties:
       CodeUri: app/
       Handler: app.lambda_handler
-      Runtime: python3.12
-      Architectures:
-        - x86_64
+      Description: Lambda Fitness - CRUD de treinos, sessoes, alimentos e refeicoes
+      Environment:
+        Variables:
+          DATABASE_URL: !Ref DatabaseUrl
+          JWT_SECRET: !Ref JwtSecret
+          JWT_USER_CLAIM: !Ref JwtUserClaim
+          CORS_ALLOW_ORIGIN: !Ref CorsAllowOrigin
+          AUTO_MIGRATE: !Ref AutoMigrate
+      Events:
+        Proxy:
+          Type: Api
+          Properties:
+            RestApiId: !Ref FitnessApi
+            Path: /{proxy+}
+            Method: ANY
 
 Outputs:
-  HelloWorldFunction:
-    Description: "Hello World Lambda Function ARN"
-    Value: !GetAtt HelloWorldFunction.Arn
-  HelloWorldFunctionIamRole:
-    Description: "Implicit IAM Role created for Hello World function"
-    Value: !GetAtt HelloWorldFunctionRole.Arn
+  FitnessApiUrl:
+    Description: URL base da API da Fitness
+    Value: !Sub https://${FitnessApi}.execute-api.${AWS::Region}.amazonaws.com/v1
+  FitnessFunctionArn:
+    Description: ARN para a integracao aws_proxy no API Gateway unico
+    Value: !GetAtt FitnessFunction.Arn

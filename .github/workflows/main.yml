@@ -31,11 +31,15 @@ jobs:
       - name: Build SAM Application
         run: sam build
 
-      - name: Deploy SAM Application
+            - name: Deploy SAM Application
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
         run: |
           sam deploy \
             --stack-name carvimat-fitness-lambda \
             --resolve-s3 \
             --capabilities CAPABILITY_IAM \
             --no-confirm-changeset \
-            --no-fail-on-empty-changeset
+            --no-fail-on-empty-changeset \
+            --parameter-overrides "DatabaseUrl=$DATABASE_URL" "JwtSecret=$JWT_SECRET"

@@ -1,0 +1,14 @@
+{
+  "resource": "/{proxy+}",
+  "path": "/sessoes",
+  "httpMethod": "POST",
+  "isBase64Encoded": false,
+  "headers": {
+    "Authorization": "Bearer COLE_AQUI_O_TOKEN_DE_scripts/token_dev.py",
+    "Content-Type": "application/json"
+  },
+  "queryStringParameters": null,
+  "pathParameters": { "proxy": "sessoes" },
+  "body": "{\"treino_id\": 1, \"data\": \"2026-11-27\", \"exercicios\": [{\"exercicio_id\": 1, \"ordem\": 1, \"series\": [{\"numero\": 1, \"carga_kg\": 200, \"repeticoes\": 9}, {\"numero\": 2, \"carga_kg\": 200, \"repeticoes\": 8}]}]}",
+  "requestContext": { "stage": "v1", "resourcePath": "/{proxy+}", "httpMethod": "POST" }
+}
