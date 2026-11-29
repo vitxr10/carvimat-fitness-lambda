@@ -35,6 +35,7 @@ jobs:
         run: |
           sam deploy \
             --stack-name carvimat-fitness-lambda \
+            --resolve-s3 \
             --capabilities CAPABILITY_IAM \
             --no-confirm-changeset \
             --no-fail-on-empty-changeset
