@@ -31,7 +31,7 @@ jobs:
       - name: Build SAM Application
         run: sam build
 
-            - name: Deploy SAM Application
+      - name: Deploy SAM Application
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
